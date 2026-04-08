@@ -9,7 +9,17 @@ class _CadastroPageState extends State<CadastroPage> {
   final TextEditingController nomeController = TextEditingController();
   final TextEditingController emailController = TextEditingController();
   final TextEditingController senhaController = TextEditingController();
+
   bool _obscureText = true;
+  String licencaSelecionada = 'Iniciante / Sem Licença'; // Novo campo imersivo
+
+  final List<String> licencas = [
+    'Iniciante / Sem Licença',
+    'Licença C',
+    'Licença B',
+    'Licença A',
+    'Licença PRO',
+  ];
 
   void cadastrar() {
     if (nomeController.text.isEmpty ||
@@ -29,9 +39,11 @@ class _CadastroPageState extends State<CadastroPage> {
         content: Text('Bem-vindo ao time, Professor!'),
         backgroundColor: Colors.greenAccent,
         behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
     );
 
+    // Volta para a tela de login
     Navigator.pop(context);
   }
 
@@ -39,7 +51,6 @@ class _CadastroPageState extends State<CadastroPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Color(0xFF121212),
-      // Usando uma AppBar transparente para manter o estilo limpo
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -58,6 +69,22 @@ class _CadastroPageState extends State<CadastroPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // Identidade Visual Menor
+              Container(
+                height: 60,
+                width: 60,
+                decoration: BoxDecoration(
+                  color: Colors.greenAccent.withOpacity(0.1),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.sports_soccer,
+                  size: 35,
+                  color: Colors.greenAccent,
+                ),
+              ),
+              SizedBox(height: 20),
+
               Text(
                 "Nova Conta",
                 style: TextStyle(
@@ -68,7 +95,7 @@ class _CadastroPageState extends State<CadastroPage> {
               ),
               SizedBox(height: 8),
               Text(
-                "Comece a gerenciar seus treinos agora.",
+                "Comece a planejar suas sessões táticas agora.",
                 style: TextStyle(color: Colors.grey, fontSize: 16),
               ),
               SizedBox(height: 40),
@@ -86,6 +113,37 @@ class _CadastroPageState extends State<CadastroPage> {
                 controller: emailController,
                 label: 'Seu melhor e-mail',
                 icon: Icons.email_outlined,
+              ),
+              SizedBox(height: 20),
+
+              // Campo Licença (Novo - Trazendo a vibe do Dossier)
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: 15, vertical: 4),
+                decoration: BoxDecoration(
+                  color: Color(0xFF1E1E1E),
+                  borderRadius: BorderRadius.circular(15),
+                ),
+                child: DropdownButtonHideUnderline(
+                  child: DropdownButton<String>(
+                    value: licencaSelecionada,
+                    isExpanded: true,
+                    dropdownColor: Color(0xFF1E1E1E),
+                    icon: Icon(Icons.badge_outlined, color: Colors.greenAccent),
+                    style: TextStyle(color: Colors.white, fontSize: 16),
+                    items:
+                        licencas.map((String lic) {
+                          return DropdownMenuItem<String>(
+                            value: lic,
+                            child: Text(lic),
+                          );
+                        }).toList(),
+                    onChanged: (String? novaLicenca) {
+                      setState(() {
+                        licencaSelecionada = novaLicenca!;
+                      });
+                    },
+                  ),
+                ),
               ),
               SizedBox(height: 20),
 
@@ -127,11 +185,12 @@ class _CadastroPageState extends State<CadastroPage> {
 
               Center(
                 child: Text(
-                  "Ao se cadastrar, você concorda com nossos termos.",
+                  "Ao se cadastrar, você concorda com nossos Termos de Uso.",
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.grey, fontSize: 12),
+                  style: TextStyle(color: Colors.white38, fontSize: 12),
                 ),
               ),
+              SizedBox(height: 30),
             ],
           ),
         ),

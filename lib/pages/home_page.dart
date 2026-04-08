@@ -11,7 +11,7 @@ class HomePage extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // --- HEADER ---
+              // --- HEADER (Refinado com Borda Dupla) ---
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -26,34 +26,45 @@ class HomePage extends StatelessWidget {
                         "Kaio Araujo",
                         style: TextStyle(
                           color: Colors.white,
-                          fontSize: 24,
+                          fontSize: 26, // Ligeiramente maior para impacto
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                     ],
                   ),
-                  CircleAvatar(
-                    radius: 25,
-                    backgroundColor: Colors.greenAccent,
-                    child: Icon(Icons.person, color: Colors.black),
+                  // Avatar com identidade visual do perfil
+                  GestureDetector(
+                    onTap: () => Navigator.pushNamed(context, '/perfil'),
+                    child: Container(
+                      padding: EdgeInsets.all(3), // Borda externa
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.greenAccent, width: 2),
+                      ),
+                      child: CircleAvatar(
+                        radius: 22,
+                        backgroundColor: Colors.greenAccent.withOpacity(0.1),
+                        child: Icon(Icons.person, color: Colors.greenAccent, size: 24),
+                      ),
+                    ),
                   ),
                 ],
               ),
-              SizedBox(height: 30),
+              SizedBox(height: 35),
 
               // --- DASHBOARD DE STATS ---
               Row(
                 children: [
                   _buildStatCard(
                     "Treinos",
-                    "08",
+                    "142", // Atualizado para bater com o perfil
                     Icons.sports_soccer,
                     Colors.greenAccent,
                   ),
                   SizedBox(width: 15),
                   _buildStatCard(
                     "Atletas",
-                    "22",
+                    "48", // Atualizado para bater com o perfil
                     Icons.groups,
                     Colors.blueAccent,
                   ),
@@ -66,7 +77,7 @@ class HomePage extends StatelessWidget {
                 Icons.timer,
               ),
 
-              SizedBox(height: 30),
+              SizedBox(height: 35),
 
               // --- PRÓXIMO TREINO ---
               Text(
@@ -80,7 +91,7 @@ class HomePage extends StatelessWidget {
               SizedBox(height: 15),
               _buildUpcomingTraining(),
 
-              SizedBox(height: 30),
+              SizedBox(height: 35),
 
               // --- BOTÕES DE AÇÃO ---
               Text(
@@ -99,7 +110,6 @@ class HomePage extends StatelessWidget {
                     "Criar com IA",
                     Icons.auto_awesome,
                     Colors.purpleAccent,
-                    // ROTA DA IA CORRIGIDA
                     () => Navigator.pushNamed(context, '/auto'),
                   ),
                   SizedBox(width: 15),
@@ -108,11 +118,11 @@ class HomePage extends StatelessWidget {
                     "Manual",
                     Icons.edit_note,
                     Colors.orangeAccent,
-                    // ROTA MANUAL CORRIGIDA
                     () => Navigator.pushNamed(context, '/manual'),
                   ),
                 ],
               ),
+              SizedBox(height: 20), // Margem extra no fim
             ],
           ),
         ),
@@ -120,7 +130,6 @@ class HomePage extends StatelessWidget {
     );
   }
 
-  // Métodos auxiliares permanecem iguais, garantindo a organização do código
   Widget _buildStatCard(
     String label,
     String value,
@@ -133,6 +142,7 @@ class HomePage extends StatelessWidget {
         decoration: BoxDecoration(
           color: Color(0xFF1E1E1E),
           borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: Colors.white.withOpacity(0.05)), // Adicionado um brilho sutil
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -161,6 +171,7 @@ class HomePage extends StatelessWidget {
       decoration: BoxDecoration(
         color: Color(0xFF1E1E1E),
         borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.white.withOpacity(0.05)),
       ),
       child: Row(
         children: [
@@ -249,9 +260,7 @@ class HomePage extends StatelessWidget {
     return Expanded(
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(
-          20,
-        ), // Melhora o efeito visual do clique
+        borderRadius: BorderRadius.circular(20),
         child: Container(
           height: 100,
           decoration: BoxDecoration(

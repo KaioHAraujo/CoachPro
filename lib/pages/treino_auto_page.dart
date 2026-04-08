@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../services/gerador_treino.dart';
+import '../models/treino.dart';
 
 class GerarTreinoPage extends StatefulWidget {
   @override
@@ -7,39 +9,31 @@ class GerarTreinoPage extends StatefulWidget {
 
 class _GerarTreinoPageState extends State<GerarTreinoPage> {
   String tatica = "4-3-3";
-  String estilo = "Posse de Bola";
+  // O estilo inicial agora bate com uma categoria real do Gerador
+  String estilo = "Transição Ofensiva";
   bool carregando = false;
-  dynamic treino; // Use seu modelo Treino aqui
+  Treino? treino; // Mudou de dynamic para Treino?
+
+  // Lista de objetivos que batem com nosso GeradorTreino
+  final List<String> estilosDisponiveis = [
+    "Transição Ofensiva",
+    "Transição Defensiva",
+    "Posse de Bola",
+    "Contra-ataque",
+    "Organização Defensiva",
+    "Organização Ofensiva",
+  ];
 
   void gerarTreino() async {
     setState(() => carregando = true);
 
-    // Simulando o delay da IA
+    // Simulando o delay de processamento da IA para efeito visual
     await Future.delayed(Duration(seconds: 2));
 
     setState(() {
       carregando = false;
-      // Simulação do seu GeradorTreino.gerar(tatica)
-      treino = {
-        "duracaoTotal": 90,
-        "exercicios": [
-          {
-            "nome": "Aquecimento Dinâmico",
-            "duracao": 15,
-            "intensidade": "Baixa",
-          },
-          {
-            "nome": "Rondo (Bobinho) Posicional",
-            "duracao": 20,
-            "intensidade": "Média",
-          },
-          {
-            "nome": "Coletivo em Campo Reduzido",
-            "duracao": 40,
-            "intensidade": "Alta",
-          },
-        ],
-      };
+      // Chamando a inteligência que criamos no arquivo gerador_treino.dart
+      treino = GeradorTreino.gerar(tatica, estilo);
     });
   }
 
@@ -48,8 +42,6 @@ class _GerarTreinoPageState extends State<GerarTreinoPage> {
     return Scaffold(
       backgroundColor: Color(0xFF121212),
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
         title: Text(
           "IA Coach Mode",
           style: TextStyle(
@@ -57,7 +49,6 @@ class _GerarTreinoPageState extends State<GerarTreinoPage> {
             color: Colors.purpleAccent,
           ),
         ),
-        centerTitle: true,
       ),
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20.0),
@@ -76,18 +67,17 @@ class _GerarTreinoPageState extends State<GerarTreinoPage> {
             ),
             SizedBox(height: 15),
 
-            // Seletor de Tática Moderno
-            _buildSectionLabel("Formação Tática"),
+            // Formação
+            _buildSectionLabel("Formação Tática Base"),
             _buildTaticaSelector(),
-
             SizedBox(height: 20),
 
-            _buildSectionLabel("Estilo de Jogo"),
+            // Objetivo Principal (Substituindo o antigo Estilo)
+            _buildSectionLabel("Foco Principal da Sessão"),
             _buildEstiloSelector(),
-
             SizedBox(height: 30),
 
-            // Botão de Gerar com Estilo
+            // Botão Gerar
             SizedBox(
               width: double.infinity,
               height: 60,
@@ -111,7 +101,7 @@ class _GerarTreinoPageState extends State<GerarTreinoPage> {
                             Icon(Icons.auto_awesome),
                             SizedBox(width: 10),
                             Text(
-                              "GERAR TREINO INTELIGENTE",
+                              "GERAR SESSÃO INTELIGENTE",
                               style: TextStyle(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 16,
@@ -121,10 +111,9 @@ class _GerarTreinoPageState extends State<GerarTreinoPage> {
                         ),
               ),
             ),
-
             SizedBox(height: 30),
 
-            // Resultado da IA
+            // Resultado
             Expanded(child: _buildResultSection()),
           ],
         ),
@@ -151,7 +140,7 @@ class _GerarTreinoPageState extends State<GerarTreinoPage> {
           SizedBox(width: 15),
           Expanded(
             child: Text(
-              "Nossa inteligência analisará sua formação para otimizar o tempo e a intensidade.",
+              "Nossa IA cruza a sua formação com o foco da sessão para montar o plano ideal.",
               style: TextStyle(color: Colors.white70, fontSize: 13),
             ),
           ),
@@ -171,7 +160,7 @@ class _GerarTreinoPageState extends State<GerarTreinoPage> {
   }
 
   Widget _buildTaticaSelector() {
-    List<String> taticas = ["4-3-3", "4-4-2", "3-5-2", "4-2-3-1"];
+    List<String> taticas = ["4-3-3", "4-4-2", "3-5-2"];
     return Wrap(
       spacing: 10,
       children:
@@ -194,26 +183,28 @@ class _GerarTreinoPageState extends State<GerarTreinoPage> {
     );
   }
 
+  // Transformei o antigo Dropdown em Chips para facilitar o clique rápido
   Widget _buildEstiloSelector() {
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 15),
-      decoration: BoxDecoration(
-        color: Color(0xFF1E1E1E),
-        borderRadius: BorderRadius.circular(15),
-      ),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<String>(
-          value: estilo,
-          isExpanded: true,
-          dropdownColor: Color(0xFF1E1E1E),
-          style: TextStyle(color: Colors.white),
-          items:
-              ["Posse de Bola", "Contra-ataque", "Pressão Alta"].map((e) {
-                return DropdownMenuItem(value: e, child: Text(e));
-              }).toList(),
-          onChanged: (val) => setState(() => estilo = val!),
-        ),
-      ),
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children:
+          estilosDisponiveis.map((e) {
+            bool isSelected = estilo == e;
+            return ChoiceChip(
+              label: Text(e, style: TextStyle(fontSize: 12)),
+              selected: isSelected,
+              onSelected: (val) => setState(() => estilo = e),
+              selectedColor: Colors.purpleAccent.withOpacity(0.8),
+              backgroundColor: Color(0xFF1E1E1E),
+              labelStyle: TextStyle(
+                color: isSelected ? Colors.white : Colors.grey,
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+            );
+          }).toList(),
     );
   }
 
@@ -221,7 +212,7 @@ class _GerarTreinoPageState extends State<GerarTreinoPage> {
     if (treino == null && !carregando) {
       return Center(
         child: Text(
-          "Defina a tática acima",
+          "Defina os parâmetros acima",
           style: TextStyle(color: Colors.white24),
         ),
       );
@@ -232,7 +223,7 @@ class _GerarTreinoPageState extends State<GerarTreinoPage> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
-              "IA analisando esquemas...",
+              "Processando variáveis táticas...",
               style: TextStyle(color: Colors.purpleAccent),
             ),
             SizedBox(height: 10),
@@ -244,33 +235,82 @@ class _GerarTreinoPageState extends State<GerarTreinoPage> {
         ),
       );
     }
-    return ListView.builder(
-      itemCount: treino["exercicios"].length,
-      itemBuilder: (context, index) {
-        final ex = treino["exercicios"][index];
-        return Container(
-          margin: EdgeInsets.only(bottom: 10),
+
+    // Se o treino foi gerado com sucesso
+    return Column(
+      children: [
+        // Resumo do Treino
+        Container(
+          padding: EdgeInsets.symmetric(horizontal: 15, vertical: 10),
           decoration: BoxDecoration(
-            color: Color(0xFF1E1E1E),
+            color: Colors.purpleAccent.withOpacity(0.1),
             borderRadius: BorderRadius.circular(15),
-            border: Border.all(color: Colors.white10),
           ),
-          child: ListTile(
-            leading: Icon(Icons.bolt, color: Colors.yellowAccent),
-            title: Text(
-              ex["nome"],
-              style: TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.bold,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                "Plano Gerado",
+                style: TextStyle(
+                  color: Colors.purpleAccent,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
-            ),
-            subtitle: Text(
-              "${ex["duracao"]} min • Intensidade ${ex["intensidade"]}",
-              style: TextStyle(color: Colors.grey),
-            ),
+              Text(
+                "⏱ ${treino!.duracaoTotal} min",
+                style: TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
           ),
-        );
-      },
+        ),
+        SizedBox(height: 15),
+
+        // Lista de Exercícios vindos do modelo
+        Expanded(
+          child: ListView.builder(
+            itemCount: treino!.exercicios.length,
+            itemBuilder: (context, index) {
+              final ex = treino!.exercicios[index];
+              return Container(
+                margin: EdgeInsets.only(bottom: 10),
+                decoration: BoxDecoration(
+                  color: Color(0xFF1E1E1E),
+                  borderRadius: BorderRadius.circular(15),
+                  border: Border.all(color: Colors.white10),
+                ),
+                child: ListTile(
+                  leading: CircleAvatar(
+                    backgroundColor: Colors.purpleAccent.withOpacity(0.2),
+                    child: Text(
+                      "${index + 1}",
+                      style: TextStyle(color: Colors.purpleAccent),
+                    ),
+                  ),
+                  title: Text(
+                    ex.nome,
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                    ),
+                  ),
+                  subtitle: Text(
+                    "${ex.duracao} min • Intensidade ${ex.intensidade}",
+                    style: TextStyle(color: Colors.grey, fontSize: 12),
+                  ),
+                  trailing: Icon(
+                    Icons.psychology_outlined,
+                    color: Colors.white24,
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
 }
